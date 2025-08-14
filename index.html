@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تسجيل السكواد - Manousha</title>
+  <style>
+    body { margin: 0; padding: 0; font-family: Tahoma, sans-serif; background-color: #111; color: white; overflow-x: hidden; }
+    #particles { position: fixed; top: 0; left: 0; z-index: -1; }
+    .container { display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; }
+    .card { background: rgba(0, 0, 0, 0.7); border-radius: 12px; padding: 20px; max-width: 400px; width: 100%; box-shadow: 0 0 15px rgba(225, 29, 72, 0.5); }
+    .title { text-align: center; margin-bottom: 20px; }
+    .brand { font-size: 28px; font-weight: bold; color: red; }
+    .subtitle { font-size: 14px; color: #ccc; }
+    form label { display: block; margin-top: 10px; font-weight: bold; }
+    form input { width: 100%; padding: 8px; margin-top: 4px; border-radius: 6px; border: none; outline: none; transition: box-shadow 0.2s ease, background-color 0.2s ease; }
+    form input:focus { box-shadow: 0 0 8px rgba(255, 0, 0, 0.6); background-color: #222; }
+    form button { margin-top: 15px; width: 100%; padding: 10px; border: none; background: red; color: white; font-size: 16px; cursor: pointer; border-radius: 6px; transition: background 0.2s ease; }
+    form button:hover { background: darkred; }
+    .toast { position: fixed; bottom: 20px; right: 20px; background: rgba(0, 0, 0, 0.8); padding: 10px 15px; border-radius: 6px; opacity: 0; transition: opacity 0.4s ease; color: white; z-index: 10; }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <canvas id="particles"></canvas>
+  <div class="container">
+    <div class="card">
+      <div class="title">
+        <div class="brand">GALAXY CHAMPIONSHIP</div>
+        <div class="subtitle">نموذج تسجيل بيانات السكواد</div>
+      </div>
+      <form id="squadForm">
+        <label>اسم السكواد</label>
+        <input type="text" name="squad_name" required>
+        <label>اللاعب الأول</label>
+        <input type="text" name="player1_name" placeholder="اسم اللاعب" required>
+        <input type="text" name="player1_id" placeholder="ID" required>
+        <label>اللاعب الثاني</label>
+        <input type="text" name="player2_name" placeholder="اسم اللاعب" required>
+        <input type="text" name="player2_id" placeholder="ID" required>
+        <label>اللاعب الثالث</label>
+        <input type="text" name="player3_name" placeholder="اسم اللاعب" required>
+        <input type="text" name="player3_id" placeholder="ID" required>
+        <label>اللاعب الرابع</label>
+        <input type="text" name="player4_name" placeholder="اسم اللاعب" required>
+        <input type="text" name="player4_id" placeholder="ID" required>
+        <label>رقم التواصل</label>
+        <input type="text" name="substitute_name" placeholder="رقم التواصل" required>
+        <input type="text" name="substitute_id" placeholder="IDاللاعب الاحتياطي" required>
+        <button type="submit">إرسال البيانات</button>
+      </form>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script>
+    const form = document.getElementById("squadForm");
+    const toast = document.getElementById("toast");
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      const formData = Object.fromEntries(new FormData(form).entries());
+      const apiURL = "https://script.google.com/macros/s/AKfycbwarB5HUcsVeW0CnA6djl-30S6VCfAEe43azB8Jh_CD8tWPWvC2APCt7bHjQf35nDfK/exec";
+
+      fetch(apiURL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formData)
+      });
+
+      showToast("✅ تم إرسال البيانات للشيت بنجاح");
+      form.reset();
+    });
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 3000);
+    }
+
+    // خلفية الجسيمات المتحركة
+    const canvas = document.getElementById("particles");
+    const ctx = canvas.getContext("2d");
+    let particlesArray;
+
+    function initParticles() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      particlesArray = [];
+      for (let i = 0; i < 100; i++) {
+        particlesArray.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          size: Math.random() * 2,
+          speedX: (Math.random() - 0.5) * 0.5,
+          speedY: (Math.random() - 0.5) * 0.5
+        });
+      }
+    }
+    function animateParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "white";
+      particlesArray.forEach(p => {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+        p.x += p.speedX;
+        p.y += p.speedY;
+        if (p.x < 0) p.x = canvas.width;
+        if (p.x > canvas.width) p.x = 0;
+        if (p.y < 0) p.y = canvas.height;
+        if (p.y > canvas.height) p.y = 0;
+      });
+      requestAnimationFrame(animateParticles);
+    }
+
+    window.addEventListener("resize", initParticles);
+    initParticles();
+    animateParticles();
+  </script>
+</body>
+</html>
